@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة الكلمات التفاعلية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@700&family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --listen-color: #2196F3;
+            --record-color: #e74c3c;
+            --green-zone: #4CAF50;
+            --yellow-zone: #FFC107;
+            --red-zone: #F44336;
+        }
+
+        body {
+            margin: 0;
+            padding: 2vh 10px 10px 10px;
+            font-family: 'Cairo', sans-serif;
+            background-color: #f7fcfd; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            justify-content: flex-start;
+            overflow-x: hidden;
+        }
+
+        .title {
+            color: #2c3e50;
+            font-size: clamp(22px, 5vw, 30px);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 500px;
+            background: #ffffff;
+            border: 3px dashed #2196F3;
+            border-radius: 25px;
+            padding: 20px 15px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03);
+            position: relative; /* ضروري لشاشة الاحتفال */
+        }
+
+        .word-box {
+            font-family: 'Noto Naskh Arabic', serif;
+            font-size: clamp(45px, 12vw, 70px);
+            color: #2c3e50;
+            background: #fff9c4;
+            padding: 5px 35px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            line-height: 1.5;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-text {
+            font-size: 15px;
+            color: #2196F3;
+            font-weight: 900;
+            margin-bottom: 20px;
+            height: 22px;
+            text-align: center;
+        }
+
+        .buttons-wrapper {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap; 
+        }
+
+        .btn {
+            font-family: 'Cairo', sans-serif;
+            font-size: 17px;
+            font-weight: bold;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 120px;
+            max-width: 180px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+
+        .btn:active { transform: scale(0.95); }
+        .btn-listen { background-color: var(--listen-color); }
+        .btn-record { background-color: var(--record-color); }
+        
+        .btn-record.recording {
+            animation: pulseRecord 1.2s infinite;
+            background-color: #c0392b;
+        }
+
+        @keyframes pulseRecord {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.6); }
+            70% { box-shadow: 0 0 0 15px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+
+        .evaluation-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 20px;
+            width: 85%;
+            max-width: 300px;
+            border: 1px solid #eee;
+        }
+
+        .gauge-pill {
+            width: 70px;
+            height: 200px;
+            border-radius: 40px;
+            background-color: #e9ecef;
+            position: relative;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .liquid-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            border-radius: 40px;
+            transition: height 1.5s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.5s ease;
+            z-index: 1;
+        }
+
+        .liquid-fill.red { background-color: var(--red-zone); }
+        .liquid-fill.yellow { background-color: var(--yellow-zone); }
+        .liquid-fill.green { background-color: var(--green-zone); }
+
+        .zones-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 2;
+        }
+
+        .zone {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            opacity: 0.3; 
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .zone.active {
+            opacity: 1;
+            transform: scale(1.2);
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+
+        .gauge-labels {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            height: 200px;
+            font-size: 16px;
+            font-weight: 900;
+            color: #555;
+        }
+
+        /* --- شاشة الاحتفال والمكافآت --- */
+        .celebration-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .celebration-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .celebration-title {
+            font-size: 24px;
+            color: var(--green-zone);
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-align: center;
+            transform: scale(0.5);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .celebration-overlay.show .celebration-title {
+            transform: scale(1);
+        }
+
+        .gifts-container {
+            display: flex;
+            gap: 15px;
+            font-size: 45px;
+        }
+
+        .gift {
+            animation: bounce 1s infinite alternate;
+        }
+        .gift:nth-child(2) { animation-delay: 0.2s; }
+        .gift:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-20px); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1 class="title">تَدْرِيبُ حَرْفِ الْبَاءِ 🏠</h1>
+
+    <div class="main-container">
+        
+        <div class="word-box" id="word-display">بَيْتٌ</div>
+        
+        <div class="status-text" id="status-msg">اسْتَمِع لِلْكَلِمَةِ جَيِّداً 🔊</div>
+
+        <div class="buttons-wrapper">
+            <button class="btn btn-record" id="record-btn" onclick="toggleRecording()">
+                🎤 قُلْ هَذَا
+            </button>
+            <button class="btn btn-listen" onclick="playTargetAudio()">
+                🔊 اسْتَمِع
+            </button>
+        </div>
+
+        <div class="evaluation-section">
+            <div class="gauge-pill">
+                <div class="liquid-fill" id="liquid-fill"></div>
+                <div class="zones-overlay">
+                    <div class="zone" id="zone-excellent">🤩</div>
+                    <div class="zone" id="zone-good">😐</div>
+                    <div class="zone" id="zone-poor">😢</div>
+                </div>
+            </div>
+            
+            <div class="gauge-labels">
+                <span>مُمْتَاز</span>
+                <span>مُتَوَسِّط</span>
+                <span>ضَعِيف</span>
+            </div>
+        </div>
+
+        <div class="celebration-overlay" id="celebration">
+            <div class="celebration-title">مُمْتَاز!<br>لَقَدْ أَتْقَنْتَ الْكَلِمَةَ 🌟</div>
+            <div class="gifts-container">
+                <div class="gift">🎁</div>
+                <div class="gift">🎈</div>
+                <div class="gift">🏆</div>
+            </div>
+        </div>
+
+    </div>
+
+    <audio id="target-audio" src="word-audio-0.mp3"></audio>
+    <audio id="rise-audio" src="rise-sound.mp3"></audio>
+    <audio id="win-audio" src="win-sound.mp3"></audio>
+
+    <script>
+        // مصفوفة الكلمات والقاموس الذكي لكل كلمة
+        const wordsData = [
+            { text: "بَيْتٌ", target: "بيت", variations: ["بيت", "بيتون", "بأي تون", "بايت", "البيت"] },
+            { text: "بَابٌ", target: "باب", variations: ["باب", "بابون", "الباب"] },
+            { text: "بَحْرٌ", target: "بحر", variations: ["بحر", "بحرون", "البحر", "بحار"] }
+        ];
+
+        let currentIndex = 0; // مؤشر الكلمة الحالية
+
+        const wordDisplay = document.getElementById('word-display');
+        const statusMsg = document.getElementById('status-msg');
+        const recordBtn = document.getElementById('record-btn');
+        const targetAudio = document.getElementById('target-audio');
+        const riseAudio = document.getElementById('rise-audio');
+        const winAudio = document.getElementById('win-audio');
+
+        const liquidFill = document.getElementById('liquid-fill');
+        const zoneExcellent = document.getElementById('zone-excellent');
+        const zoneGood = document.getElementById('zone-good');
+        const zonePoor = document.getElementById('zone-poor');
+        const celebrationOverlay = document.getElementById('celebration');
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isRecording = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA'; 
+            recognition.continuous = false; 
+            recognition.interimResults = false;
+
+            recognition.onstart = function() {
+                isRecording = true;
+                recordBtn.classList.add("recording");
+                recordBtn.innerHTML = "⏹ جاري الاستماع";
+                statusMsg.innerText = "تحدث الآن... أنا أسمعك 👂";
+                statusMsg.style.color = "#e74c3c";
+                resetGauge(); 
+            };
+
+            recognition.onresult = function(event) {
+                const spokenWord = event.results[0][0].transcript;
+                statusMsg.innerText = `قُلتَ: "${spokenWord}"`;
+                statusMsg.style.color = "#2c3e50";
+                evaluateWord(spokenWord);
+            };
+
+            recognition.onerror = function(event) {
+                statusMsg.innerText = "لم أسمعك بوضوح، جرب مرة أخرى!";
+                statusMsg.style.color = "#F44336";
+                stopRecordingUI();
+            };
+
+            recognition.onend = function() {
+                stopRecordingUI();
+            };
+        } else {
+            statusMsg.innerText = "متصفحك لا يدعم تسجيل الصوت.";
+        }
+
+        // تحميل كلمة جديدة
+        function loadWord(index) {
+            if(index >= wordsData.length) {
+                statusMsg.innerText = "🎉 بطل! لقد أنهيت جميع الكلمات 🎉";
+                wordDisplay.innerText = "نِهَايَة";
+                recordBtn.style.display = "none";
+                document.querySelector('.btn-listen').style.display = "none";
+                return;
+            }
+
+            wordDisplay.innerText = wordsData[index].text;
+            targetAudio.src = `word-audio-${index}.mp3`;
+            resetGauge();
+            statusMsg.innerText = "اسْتَمِع لِلْكَلِمَةِ جَيِّداً 🔊";
+            statusMsg.style.color = "#2196F3";
+        }
+
+        function playTargetAudio() {
+            targetAudio.currentTime = 0;
+            targetAudio.play().catch(e => {
+                alert(`تنبيه: لم يتم العثور على الملف الصوتي للكلمة!\nيرجى التأكد من وجود ملف باسم ( word-audio-${currentIndex}.mp3 ) في نفس المجلد.`);
+            });
+            statusMsg.innerText = "استمع للكلمة جيداً 🔊";
+            statusMsg.style.color = "#2196F3";
+            resetGauge();
+        }
+
+        function toggleRecording() {
+            if (!recognition) return;
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                try { recognition.start(); } catch(e) {}
+            }
+        }
+
+        function stopRecordingUI() {
+            isRecording = false;
+            recordBtn.classList.remove("recording");
+            recordBtn.innerHTML = "🎤 قُلْ هَذَا";
+        }
+
+        function stripTashkeel(text) {
+            return text.replace(/[\u0617-\u061A\u064B-\u0652]/g, "").trim();
+        }
+
+        // حساب النسبة المئوية لتشابه كلمتين
+        function getSimilarityPercent(target, spoken) {
+            let longer = target.length > spoken.length ? target : spoken;
+            let shorter = target.length > spoken.length ? spoken : target;
+            if (longer.length === 0) return 100;
+
+            let costs = new Array();
+            for (let i = 0; i <= longer.length; i++) {
+                let lastValue = i;
+                for (let j = 0; j <= shorter.length; j++) {
+                    if (i == 0) costs[j] = j;
+                    else {
+                        if (j > 0) {
+                            let newValue = costs[j - 1];
+                            if (longer.charAt(i - 1) != shorter.charAt(j - 1))
+                                newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                            costs[j - 1] = lastValue;
+                            lastValue = newValue;
+                        }
+                    }
+                }
+                if (i > 0) costs[shorter.length] = lastValue;
+            }
+            let distance = costs[shorter.length];
+            return Math.round(((longer.length - distance) / longer.length) * 100);
+        }
+
+        // التقييم المبني على النسب المئوية المتسامحة
+        function evaluateWord(spokenText) {
+            let cleanSpoken = stripTashkeel(spokenText);
+            resetGauge();
+
+            let finalScore = 0;
+            let currentVariations = wordsData[currentIndex].variations;
+            let targetWord = wordsData[currentIndex].target;
+
+            // 1. فحص القاموس الذكي 
+            for (let i = 0; i < currentVariations.length; i++) {
+                if (cleanSpoken.includes(currentVariations[i])) {
+                    finalScore = 100;
+                    break;
+                }
+            }
+
+            // 2. حساب نسبة تقارب الحروف
+            if (finalScore === 0) {
+                let spokenWordsArray = cleanSpoken.split(/\s+/);
+                let bestMatchPercent = 0;
+                
+                spokenWordsArray.forEach(word => {
+                    let similarity = getSimilarityPercent(targetWord, word);
+                    if (similarity > bestMatchPercent) {
+                        bestMatchPercent = similarity;
+                    }
+                });
+                
+                finalScore = bestMatchPercent;
+            }
+
+            console.log("درجة الطالب المئوية:", finalScore + "%");
+
+            // 3. تطبيق شروط التقييم
+            if (finalScore >= 60) {
+                animateGauge('excellent');
+            } else if (finalScore >= 30) {
+                animateGauge('good');
+            } else {
+                animateGauge('poor');
+            }
+        }
+
+        function animateGauge(level) {
+            riseAudio.currentTime = 0;
+            riseAudio.play().catch(e => console.log("تنبيه: أضف ملف rise-sound.mp3 للصعود"));
+
+            setTimeout(() => {
+                let targetHeight = "0%";
+                let animationDuration = 1500; 
+
+                if (level === 'excellent') {
+                    targetHeight = "100%";
+                    liquidFill.className = "liquid-fill green";
+                    animationDuration = 1500;
+                } else if (level === 'good') {
+                    targetHeight = "66%";
+                    liquidFill.className = "liquid-fill yellow";
+                    animationDuration = 1000; 
+                } else {
+                    targetHeight = "33%";
+                    liquidFill.className = "liquid-fill red";
+                    animationDuration = 500; 
+                }
+
+                liquidFill.style.height = targetHeight;
+
+                setTimeout(() => {
+                    riseAudio.pause(); 
+
+                    if (level === 'excellent') {
+                        zoneExcellent.classList.add('active');
+                        triggerCelebration(); 
+                    }
+                    if (level === 'good') zoneGood.classList.add('active');
+                    if (level === 'poor') zonePoor.classList.add('active');
+                }, animationDuration);
+
+            }, 50);
+        }
+
+        function triggerCelebration() {
+            celebrationOverlay.classList.add('show');
+            winAudio.currentTime = 0;
+            winAudio.play().catch(e => console.log("تنبيه: أضف ملف win-sound.mp3 للنجاح"));
+
+            setTimeout(() => {
+                celebrationOverlay.classList.remove('show');
+                currentIndex++; 
+                
+                setTimeout(() => {
+                    loadWord(currentIndex);
+                }, 500);
+                
+            }, 3500);
+        }
+
+        function resetGauge() {
+            liquidFill.style.height = "0%";
+            liquidFill.className = "liquid-fill"; 
+            zoneExcellent.classList.remove('active');
+            zoneGood.classList.remove('active');
+            zonePoor.classList.remove('active');
+            riseAudio.pause();
+            riseAudio.currentTime = 0;
+        }
+
+        // تشغيل الدالة تلقائياً لتهيئة الصفحة والكلمة الأولى
+        window.onload = () => {
+            loadWord(0);
+        };
+
+    </script>
+</body>
+</html>

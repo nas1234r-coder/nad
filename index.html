@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مهرجان الحروف - التشكيل الصوتي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@700&family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-blue: #2196F3;
+            --red-btn: #e74c3c;
+            --green-btn: #2ecc71;
+            --bg-color: #fdfbf5;
+            --border-color: #4da8da;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh; 
+            overflow: hidden;
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .btn-exit {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: #95a5a6;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            font-size: 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: background 0.2s, transform 0.1s;
+            z-index: 1000;
+        }
+        .btn-exit:hover { background-color: #7f8c8d; }
+        .btn-exit:active { transform: scale(0.95); }
+
+        .main-header {
+            color: #1f3b54;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            margin: 10px 0 15px 0;
+            text-align: center;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 1000px; 
+            background: rgba(255, 255, 255, 0.6);
+            border: 4px dashed var(--border-color);
+            border-radius: 30px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: row; 
+            gap: 20px;
+            flex: 1; 
+            min-height: 0; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            position: relative;
+            align-items: stretch;
+        }
+
+        .interaction-area {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .word-display {
+            font-family: 'Noto Naskh Arabic', serif;
+            font-size: clamp(3.5rem, 8vw, 6rem); 
+            color: #1f3b54;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+            line-height: 1.2;
+        }
+
+        .letter-span {
+            display: inline;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .character-and-controls {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .character-img {
+            width: clamp(100px, 15vw, 150px);
+            height: auto;
+            object-fit: contain;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .controls p {
+            margin: 0;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: #1f3b54;
+            text-align: center;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .btn {
+            font-family: 'Cairo', sans-serif;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: bold;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+            max-width: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+
+        .btn:active { transform: scale(0.95); }
+        .btn-listen { background: var(--primary-blue); }
+        .btn-record { background: var(--red-btn); }
+        .btn-restart { background: var(--green-btn); display: none; }
+
+        .btn-record.recording {
+            animation: pulseRecord 1s infinite alternate;
+            background: #c0392b;
+        }
+
+        @keyframes pulseRecord {
+            from { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            to { box-shadow: 0 0 0 12px rgba(231, 76, 60, 0); }
+        }
+
+        .gauge-area {
+            flex: 1.5; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-title {
+            font-size: clamp(1.3rem, 3vw, 1.8rem);
+            color: #1f3b54;
+            margin-bottom: 10px;
+            font-weight: 900;
+        }
+
+        .gauge-box {
+            background: linear-gradient(180deg, #5c87a5 0%, #3e6480 100%);
+            border-radius: 25px;
+            width: 100%;
+            height: 100%;
+            max-height: 350px;
+            padding: 20px 15px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .speedometer-container {
+            position: relative;
+            width: 100%;
+            max-width: 320px; 
+            aspect-ratio: 2 / 1; 
+            margin-top: 15px;
+        }
+
+        .speedometer-arc {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .gauge-number {
+            font-family: 'Cairo', sans-serif;
+            font-size: 8px;
+            fill: rgba(255, 255, 255, 0.9);
+            font-weight: bold;
+        }
+
+        /* ----- تعديلات الإيموجي وتأثيراتها التفاعلية ----- */
+        .emoji-icon {
+            position: absolute;
+            font-size: clamp(1.5rem, 4vw, 2rem); 
+            z-index: 5;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            padding: 2px;
+            /* انتقال ناعم مثل المطاط للتكبير والتصغير */
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0.6; /* الإيموجي باهت في الحالة العادية */
+            filter: grayscale(40%); /* لون مسحوب قليلاً لعدم تشتيت الانتباه */
+        }
+        
+        /* كلاس التفعيل الذي يضاف برمجياً للإيموجي */
+        .emoji-icon.active {
+            opacity: 1;
+            filter: grayscale(0%);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.9);
+            z-index: 20;
+        }
+
+        .emoji-bad { top: 50%; left: -15px; }
+        .emoji-bad.active { transform: scale(1.6) rotate(-15deg); } /* تكبير وميلان لليسار */
+
+        .emoji-ok { top: -20px; left: 50%; transform: translateX(-50%); }
+        .emoji-ok.active { transform: translateX(-50%) scale(1.6); } /* التكبير مع الحفاظ على التمركز */
+
+        .emoji-good { top: 50%; right: -15px; }
+        .emoji-good.active { transform: scale(1.6) rotate(15deg); } /* تكبير وميلان لليمين */
+
+
+        .needle {
+            position: absolute;
+            bottom: 5px;
+            left: calc(50% - 4px);
+            width: 8px;
+            height: 85%; 
+            background: linear-gradient(to top, #ff0000 0%, #ff5722 50%, #ffeb3b 100%);
+            border-radius: 4px;
+            transform-origin: bottom center;
+            transform: rotate(-90deg); 
+            transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+            box-shadow: 0 0 8px rgba(255, 87, 34, 0.8);
+        }
+        
+        .needle::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: -10px;
+            width: 28px;
+            height: 28px;
+            background: radial-gradient(circle, #444, #111);
+            border: 2px solid #a8c0d1;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .gauge-feedback {
+            color: white;
+            font-size: clamp(1.2rem, 3vw, 1.6rem);
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .soundwave-graphic {
+            width: 100px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            opacity: 0.6;
+        }
+        .bar { width: 4px; background: #4caf50; border-radius: 2px; animation: wave 1s infinite alternate ease-in-out; }
+        .bar:nth-child(1) { height: 10px; animation-delay: 0.1s; }
+        .bar:nth-child(2) { height: 25px; animation-delay: 0.3s; }
+        .bar:nth-child(3) { height: 15px; animation-delay: 0.0s; }
+        .bar:nth-child(4) { height: 30px; animation-delay: 0.4s; }
+        .bar:nth-child(5) { height: 15px; animation-delay: 0.2s; }
+        .bar:nth-child(6) { height: 20px; animation-delay: 0.5s; }
+
+        @keyframes wave {
+            from { transform: scaleY(0.5); background: #00bcd4; }
+            to { transform: scaleY(1.2); background: #4caf50; }
+        }
+
+        .celebration-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        .celebration-overlay.show { opacity: 1; pointer-events: all; }
+        .celebration-title { font-size: clamp(2rem, 6vw, 3.5rem); color: #4CAF50; font-weight: 900; text-align: center; }
+
+        @media (max-width: 768px) {
+            .app-wrapper {
+                flex-direction: column; 
+                padding: 10px;
+                gap: 5px;
+            }
+            .character-and-controls { flex-direction: row; }
+            .gauge-box {
+                padding: 10px;
+                max-height: none;
+            }
+            .speedometer-container {
+                max-width: 180px; 
+                margin-top: 5px;
+            }
+            .emoji-icon { font-size: 1.2rem; }
+            .needle { width: 6px; }
+            .needle::after { width: 20px; height: 20px; left: -7px; bottom: -7px;}
+            .word-display { margin-bottom: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <button class="btn-exit" onclick="exitGame()">خُرُوجٌ 🚪</button>
+
+        <h1 class="main-header">مهرجان الحروف</h1>
+
+        <div class="app-wrapper">
+            <div class="interaction-area">
+                <div class="word-display" id="word-display"></div>
+                
+                <div class="character-and-controls">
+                    <img src="boy.png" class="character-img" alt="شخصية طفل">
+                    <div class="controls" id="controls-box">
+                        <button class="btn btn-listen" id="listen-btn" onclick="playTargetAudio()">
+                            اسْتَمِع 🔊
+                        </button>
+                        <p id="instruction-text">سَاعِدِ الْحَاكَوَاتِيَّ<br>عَلَى قِرَاءَةِ الْكَلِمَةِ</p>
+                        <button class="btn btn-record" id="record-btn" onclick="toggleRecording()">
+                            قُلْ هَذَا 🎤
+                        </button>
+                        <button class="btn btn-restart" id="restart-btn" onclick="restartGame()">
+                            إِعَادَةُ اللَّعْبِ 🔄
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gauge-area">
+                <div class="gauge-title">مقياس الإتقان</div>
+                <div class="gauge-box">
+                    <div class="speedometer-container">
+                        <span class="emoji-icon emoji-bad" id="emoji-bad">😟</span>
+                        <span class="emoji-icon emoji-ok" id="emoji-ok">😐</span>
+                        <span class="emoji-icon emoji-good" id="emoji-good">😍</span>
+
+                        <svg viewBox="0 0 200 100" class="speedometer-arc">
+                            <defs>
+                                <linearGradient id="gauge-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#F44336" />
+                                    <stop offset="50%" stop-color="#FFC107" />
+                                    <stop offset="100%" stop-color="#4CAF50" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M 10 90 A 80 80 0 0 1 190 90" fill="none" stroke="url(#gauge-grad)" stroke-width="18" stroke-linecap="round"/>
+                            
+                            <text x="35" y="86" class="gauge-number" text-anchor="middle">0</text>
+                            <text x="46" y="56" class="gauge-number" text-anchor="middle">20</text>
+                            <text x="74" y="34" class="gauge-number" text-anchor="middle">40</text>
+                            <text x="126" y="34" class="gauge-number" text-anchor="middle">60</text>
+                            <text x="154" y="56" class="gauge-number" text-anchor="middle">80</text>
+                            <text x="165" y="86" class="gauge-number" text-anchor="middle">100</text>
+                        </svg>
+
+                        <div class="needle" id="needle"></div>
+                    </div>
+
+                    <div class="gauge-feedback" id="gauge-feedback">جَاهِزٌ لِلْبَدْء!</div>
+                    
+                    <div class="soundwave-graphic">
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="celebration-overlay" id="celebration">
+                <div class="celebration-title">مُمْتَاز!<br>أَنْتَ بَطَلٌ 🌟</div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="target-audio" src="word-audio-0.mp3"></audio>
+    <audio id="rise-audio" src="rise-sound.mp3"></audio>
+    <audio id="win-audio" src="win-sound.mp3"></audio>
+
+    <script>
+        const wordsData = [
+            { text: "بَيْتٌ", target: "بيت", variations: ["بيت", "بيتون", "البيت", "بايت"] },
+            { text: "بَابٌ", target: "باب", variations: ["باب", "بابون", "الباب"] },
+            { text: "بَحْرٌ", target: "بحر", variations: ["بحر", "بحرون", "البحر", "بحار"] }
+        ];
+
+        let currentIndex = 0;
+        let printInterval = null; 
+
+        const wordDisplay = document.getElementById('word-display');
+        const recordBtn = document.getElementById('record-btn');
+        const listenBtn = document.getElementById('listen-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const instructionText = document.getElementById('instruction-text');
+        
+        const targetAudio = document.getElementById('target-audio');
+        const riseAudio = document.getElementById('rise-audio');
+        const winAudio = document.getElementById('win-audio');
+        
+        const needle = document.getElementById('needle');
+        const gaugeFeedback = document.getElementById('gauge-feedback');
+        const celebrationOverlay = document.getElementById('celebration');
+        
+        // استدعاء عناصر الإيموجي
+        const emojiBad = document.getElementById('emoji-bad');
+        const emojiOk = document.getElementById('emoji-ok');
+        const emojiGood = document.getElementById('emoji-good');
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isRecording = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA'; 
+            recognition.continuous = false; 
+            recognition.interimResults = false;
+
+            recognition.onstart = function() {
+                isRecording = true;
+                recordBtn.classList.add("recording");
+                recordBtn.innerHTML = "⏹ جَارِي الِاسْتِمَاع";
+                gaugeFeedback.innerText = "أَنَا أَسْمَعُكَ...";
+                resetColorSpans(); 
+                resetGauge(); 
+            };
+
+            recognition.onresult = function(event) {
+                const spokenWord = event.results[0][0].transcript;
+                evaluateWord(spokenWord);
+            };
+
+            recognition.onerror = function(event) {
+                gaugeFeedback.innerText = "لَمْ أَسْمَعْ! أَعِدْ";
+                gaugeFeedback.style.color = "#FFC107";
+                stopRecordingUI();
+            };
+
+            recognition.onend = function() {
+                stopRecordingUI();
+            };
+        } else {
+            gaugeFeedback.innerText = "مُتَصَفِّحُكَ لَا يَدْعَمُ الصَّوْت";
+        }
+
+        function loadWord(index) {
+            if(index >= wordsData.length) {
+                wordDisplay.innerHTML = `<span style="color:#4CAF50;">النِّهَايَة 🎉</span>`;
+                gaugeFeedback.innerText = "أَنْهَيْتَ الكَلِمَات كُلّها!";
+                gaugeFeedback.style.color = "#4CAF50";
+                recordBtn.style.display = "none";
+                listenBtn.style.display = "none";
+                instructionText.style.display = "none";
+                restartBtn.style.display = "flex";
+                return;
+            }
+            
+            const rawText = wordsData[index].text;
+            const clusters = rawText.match(/(.)[\u0617-\u061A\u064B-\u0652]*/g) || [];
+            
+            wordDisplay.innerHTML = ''; 
+            clusters.forEach(cluster => {
+                const span = document.createElement('span');
+                span.className = 'letter-span';
+                span.innerText = cluster;
+                wordDisplay.appendChild(span);
+            });
+
+            targetAudio.src = `word-audio-${index}.mp3`;
+            resetGauge();
+            gaugeFeedback.innerText = "جَاهِزٌ لِلْبَدْء!";
+            gaugeFeedback.style.color = "white";
+        }
+
+        function resetColorSpans() {
+            clearInterval(printInterval);
+            const spans = document.querySelectorAll('.letter-span');
+            spans.forEach(span => span.style.color = '#1f3b54');
+        }
+
+        function playTargetAudio() {
+            resetGauge();
+            resetColorSpans();
+            
+            targetAudio.currentTime = 0;
+            targetAudio.play().catch(e => {
+                console.log("تأكد من وضع ملفات الصوت في نفس المجلد");
+            });
+
+            const spans = document.querySelectorAll('.letter-span');
+            if(spans.length === 0) return;
+
+            let i = 0;
+            printInterval = setInterval(() => {
+                if (i < spans.length) {
+                    spans[i].style.color = '#e74c3c';
+                    i++;
+                } else {
+                    clearInterval(printInterval);
+                    setTimeout(resetColorSpans, 800);
+                }
+            }, 350); 
+        }
+
+        function toggleRecording() {
+            if (!recognition) return;
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                try { recognition.start(); } catch(e) {}
+            }
+        }
+
+        function stopRecordingUI() {
+            isRecording = false;
+            recordBtn.classList.remove("recording");
+            recordBtn.innerHTML = "قُلْ هَذَا 🎤";
+        }
+
+        function stripTashkeel(text) {
+            return text.replace(/[\u0617-\u061A\u064B-\u0652]/g, "").trim();
+        }
+
+        function getSimilarityPercent(target, spoken) {
+            let longer = target.length > spoken.length ? target : spoken;
+            let shorter = target.length > spoken.length ? spoken : target;
+            if (longer.length === 0) return 100;
+            let costs = new Array();
+            for (let i = 0; i <= longer.length; i++) {
+                let lastValue = i;
+                for (let j = 0; j <= shorter.length; j++) {
+                    if (i == 0) costs[j] = j;
+                    else {
+                        if (j > 0) {
+                            let newValue = costs[j - 1];
+                            if (longer.charAt(i - 1) != shorter.charAt(j - 1))
+                                newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                            costs[j - 1] = lastValue;
+                            lastValue = newValue;
+                        }
+                    }
+                }
+                if (i > 0) costs[shorter.length] = lastValue;
+            }
+            let distance = costs[shorter.length];
+            return Math.round(((longer.length - distance) / longer.length) * 100);
+        }
+
+        function evaluateWord(spokenText) {
+            let cleanSpoken = stripTashkeel(spokenText);
+            let finalScore = 0;
+            let currentVariations = wordsData[currentIndex].variations;
+            let targetWord = wordsData[currentIndex].target;
+
+            for (let i = 0; i < currentVariations.length; i++) {
+                if (cleanSpoken.includes(currentVariations[i])) {
+                    finalScore = 100;
+                    break;
+                }
+            }
+
+            if (finalScore === 0) {
+                let spokenWordsArray = cleanSpoken.split(/\s+/);
+                let bestMatchPercent = 0;
+                spokenWordsArray.forEach(word => {
+                    let similarity = getSimilarityPercent(targetWord, word);
+                    if (similarity > bestMatchPercent) bestMatchPercent = similarity;
+                });
+                finalScore = bestMatchPercent;
+            }
+
+            updateGaugeDisplay(finalScore);
+        }
+
+        // دالة إرجاع جميع الإيموجيات لحالتها الطبيعية الباهتة
+        function resetEmojis() {
+            emojiBad.classList.remove('active');
+            emojiOk.classList.remove('active');
+            emojiGood.classList.remove('active');
+        }
+
+        function updateGaugeDisplay(score) {
+            const angle = (score / 100) * 180 - 90;
+            needle.style.transform = `rotate(${angle}deg)`;
+            
+            riseAudio.currentTime = 0;
+            riseAudio.play().catch(e => {});
+
+            // عندما يتوقف العداد بعد 1.2 ثانية، نقوم بتفعيل الإيموجي
+            setTimeout(() => {
+                riseAudio.pause();          
+                riseAudio.currentTime = 0;  
+                
+                resetEmojis(); // تنظيف قبل تفعيل الجديد
+
+                if (score >= 80) {
+                    gaugeFeedback.innerText = "مُمْتَاز!";
+                    gaugeFeedback.style.color = "#4CAF50";
+                    emojiGood.classList.add('active'); // تفعيل الإيموجي السعيد
+                    triggerCelebration();
+                } else if (score >= 40) {
+                    gaugeFeedback.innerText = "جَيِّد، حَاوِل ثَانِيَةً!";
+                    gaugeFeedback.style.color = "#FFC107";
+                    emojiOk.classList.add('active'); // تفعيل الإيموجي العادي
+                } else {
+                    gaugeFeedback.innerText = "حَاوِل مُجَدَّداً!";
+                    gaugeFeedback.style.color = "#F44336";
+                    emojiBad.classList.add('active'); // تفعيل الإيموجي الحزين
+                }
+            }, 1200); 
+        }
+
+        function triggerCelebration() {
+            celebrationOverlay.classList.add('show');
+            winAudio.currentTime = 0;
+            winAudio.play().catch(e => {});
+
+            setTimeout(() => {
+                celebrationOverlay.classList.remove('show');
+                currentIndex++; 
+                setTimeout(() => {
+                    loadWord(currentIndex);
+                }, 500);
+            }, 3000);
+        }
+
+        function resetGauge() {
+            needle.style.transform = "rotate(-90deg)"; 
+            resetEmojis(); // إطفاء الإيموجي عند بدء كلمة جديدة
+            if(currentIndex < wordsData.length) {
+                gaugeFeedback.innerText = "جَاهِزٌ لِلْبَدْء!";
+                gaugeFeedback.style.color = "white";
+            }
+        }
+
+        function restartGame() {
+            currentIndex = 0;
+            restartBtn.style.display = "none";
+            recordBtn.style.display = "flex";
+            listenBtn.style.display = "flex";
+            instructionText.style.display = "block";
+            loadWord(0);
+        }
+
+        function exitGame() {
+            if(confirm("هل تريد الخروج وإغلاق اللعبة الفنية؟")) {
+                window.close();
+                gaugeFeedback.innerText = "مَعَ السَّلَامَةِ! 👋";
+                gaugeFeedback.style.color = "#FFC107";
+            }
+        }
+
+        window.onload = () => {
+            loadWord(0);
+        };
+    </script>
+</body>
+</html>
